@@ -34,3 +34,9 @@ scripts/weekly.sh
 
 Historie: `scripts/backfill_claudetest.py` (eerdere weekruns W44–W50) en `scripts/backfill_checkjebon.py`
 (Checkjebon git-historie, 2026-W01 t/m W50).
+
+## Uitvoer
+
+* Dashboard: claude.ai-artifact "Prijsmonitor vlees" (pagina in `dashboard/index.html`; gegevens = de bestanden in
+  `out/dashboard/`, elke week opnieuw geüpload).
+* Excel: `rapporten/Prijsmonitor-vlees.xlsx` (elke week overschreven; oude versies staan in de git-historie).

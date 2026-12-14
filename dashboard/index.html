@@ -1,0 +1,616 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+.pm{display:flex;flex-direction:column;gap:var(--cds-gap-lg)}
+.pm-title{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);margin:0}
+.pm-lead{margin:var(--cds-gap-xs) 0 0;color:var(--color-fg);max-width:70ch}
+.pm-note{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);margin:0}
+.pm-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:var(--cds-gap-md)}
+.pm-card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg);min-width:0}
+.pm-card h3{margin:0 0 var(--cds-gap-sm);font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium)}
+.pm-tile-l{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.pm-tile-v{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);font-variant-numeric:tabular-nums;line-height:1.2}
+.pm-tabs{display:flex;flex-wrap:wrap;gap:var(--cds-gap-xs);border-bottom:1px solid var(--color-border-line)}
+.pm-tab{background:none;border:0;border-bottom:2px solid transparent;padding:var(--cds-pad-sm) var(--cds-pad-md);color:var(--color-fg-muted);font:inherit;cursor:pointer}
+.pm-tab[aria-selected="true"]{color:var(--color-fg);border-bottom-color:var(--color-fg)}
+.pm-sec{display:flex;flex-direction:column;gap:var(--cds-gap-md)}
+.pm-filters{display:flex;flex-wrap:wrap;gap:var(--cds-gap-sm);align-items:center}
+.pm-input{font:inherit;padding:6px 10px;border:1px solid var(--color-border-line);border-radius:var(--cds-radius);background-color:var(--color-bg);color:var(--color-fg);min-width:0;flex:1 1 160px;max-width:260px}
+.pm-wrap{overflow-x:auto;max-height:560px;overflow-y:auto}
+.pm-table{border-collapse:collapse;width:100%;font-size:var(--cds-font-size-caption);font-variant-numeric:tabular-nums}
+.pm-table th{text-align:left;font-weight:var(--cds-font-weight-medium);color:var(--color-fg-muted);padding:6px 8px;border-bottom:1px solid var(--color-border-line);position:sticky;top:0;background:var(--color-panel);white-space:nowrap}
+.pm-table td{padding:6px 8px;border-bottom:1px solid var(--color-border-line);vertical-align:top}
+.pm-table td.n,.pm-table th.n{text-align:right;white-space:nowrap}
+.pm-table tr.pm-click{cursor:pointer}
+.pm-table tr.pm-sel td{background:color-mix(in srgb,var(--color-fg) 7%,transparent)}
+.pm-best{color:var(--color-ok);font-weight:var(--cds-font-weight-medium)}
+.pm-na{color:var(--color-fg-muted)}
+.pm-up{color:var(--color-bad)}
+.pm-down{color:var(--color-ok)}
+.pm-chart{position:relative;min-height:300px}
+.pm-legend{display:flex;flex-wrap:wrap;gap:var(--cds-gap-sm) var(--cds-gap-md);font-size:var(--cds-font-size-caption);margin-bottom:var(--cds-gap-sm)}
+.pm-sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.pm-axis text,.pm-axis{fill:var(--cds-text-secondary);font-size:var(--cds-font-size-caption)}
+.pm-tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:var(--cds-radius);padding:8px 10px;font-size:var(--cds-font-size-caption);z-index:2;min-width:140px}
+.pm-tip-h{color:var(--cds-text-secondary);margin-bottom:4px}
+.pm-tip-r{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.pm-tip-r b{margin-left:auto;padding-left:12px;font-weight:var(--cds-font-weight-medium)}
+.pm-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:var(--cds-gap-md)}
+.pm-table a{color:inherit}
+details.pm-def summary{cursor:pointer;color:var(--color-fg-muted)}
+details.pm-def p,details.pm-def li{max-width:80ch;font-size:var(--cds-font-size-caption)}
+@media print{.pm-sec[hidden]{display:flex !important}.pm-tabs,.pm-filters{display:none}.pm-sec{break-before:page}.pm-wrap{max-height:none}}
+</style>
+
+<div class="pm" data-read lang="nl">
+  <header id="kop">
+    <h1 class="pm-title">Prijsmonitor vlees</h1>
+    <p class="pm-lead" id="samenvatting">Week <span data-draw="kpi" data-source="kpi" data-field="week" data-row="0">—</span>: <span data-draw="kpi" data-source="kpi" data-field="producten" data-row="0">—</span> vleesproducten bij <span data-draw="kpi" data-source="kpi" data-field="winkels" data-row="0">—</span> supermarkten. <span data-draw="kpi" data-source="kpi" data-field="duurder" data-row="0">—</span> werden duurder en <span data-draw="kpi" data-source="kpi" data-field="goedkoper" data-row="0">—</span> goedkoper dan bij de vorige meting; <span data-draw="kpi" data-source="kpi" data-field="in_actie" data-row="0">—</span> staan in de aanbieding.</p>
+    <p class="pm-note">Albert Heijn ontbreekt: ah.nl blokkeert geautomatiseerde toegang en de open Checkjebon-data voor AH is sinds december 2025 niet meer bijgewerkt. Lidl, Spar en Vomar komen uit de Checkjebon-dataset (zonder actie-informatie).</p>
+  </header>
+
+  <div class="pm-tiles" id="kerncijfers">
+    <div class="pm-card" id="tegel-producten" data-embeddable><div class="pm-tile-l">Producten gevolgd</div><div class="pm-tile-v" data-draw="kpi" data-source="kpi" data-field="producten" data-row="0">—</div><div class="pm-tile-l">vers vlees, kip, gehakt, worst en burgers</div></div>
+    <div class="pm-card" id="tegel-groepen" data-embeddable><div class="pm-tile-l">Gekoppelde groepen</div><div class="pm-tile-v" data-draw="kpi" data-source="kpi" data-field="groepen" data-row="0">—</div><div class="pm-tile-l">zelfde product en gewicht (±15%) bij 2+ winkels</div></div>
+    <div class="pm-card" id="tegel-actie" data-embeddable><div class="pm-tile-l">In de aanbieding</div><div class="pm-tile-v" data-draw="kpi" data-source="kpi" data-field="in_actie" data-row="0">—</div><div class="pm-tile-l">Jumbo, Aldi, Dirk, Plus, DekaMarkt</div></div>
+    <div class="pm-card" id="tegel-wijz" data-embeddable><div class="pm-tile-l">Duurder / goedkoper</div><div class="pm-tile-v"><span data-draw="kpi" data-source="kpi" data-field="duurder" data-row="0">—</span> / <span data-draw="kpi" data-source="kpi" data-field="goedkoper" data-row="0">—</span></div><div class="pm-tile-l">t.o.v. de vorige meting</div></div>
+  </div>
+
+  <nav class="pm-tabs" role="tablist" id="tabs">
+    <button class="pm-tab" role="tab" data-tab="overzicht" aria-selected="true">Overzicht</button>
+    <button class="pm-tab" role="tab" data-tab="vergelijking" aria-selected="false">Vergelijking</button>
+    <button class="pm-tab" role="tab" data-tab="acties" aria-selected="false">Acties &amp; wijzigingen</button>
+    <button class="pm-tab" role="tab" data-tab="assortiment" aria-selected="false">Assortiment</button>
+    <button class="pm-tab" role="tab" data-tab="bronnen" aria-selected="false">Bronnen</button>
+  </nav>
+
+  <section class="pm-sec" id="overzicht">
+    <div class="pm-card" id="kernproducten-kaart" data-embeddable>
+      <h3>Kiloprijs van kernproducten per winkel</h3>
+      <p class="pm-note">Mediaan €/kg van actieve, niet-biologische en ongekruide producten met bekend gewicht; laagste per regel in groen.</p>
+      <div class="pm-wrap">
+        <table class="pm-table" data-source="kernproducten" data-row-key="product">
+          <thead><tr><th data-field="product">Product</th><th class="n" data-field="Jumbo">Jumbo</th><th class="n" data-field="Aldi">Aldi</th><th class="n" data-field="Lidl">Lidl</th><th class="n" data-field="Dirk">Dirk</th><th class="n" data-field="Plus">Plus</th><th class="n" data-field="DekaMarkt">DekaMarkt</th><th class="n" data-field="Spar">Spar</th><th class="n" data-field="Albert Heijn">Albert Heijn</th></tr></thead>
+          <tbody data-draw="kerntabel"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="pm-card" id="index-kaart" data-embeddable>
+      <h3>Prijsindex per winkel</h3>
+      <div class="pm-filters">
+        <select class="dash-select" id="index-soort" aria-label="Diersoort">
+          <option value="Alle">Alle diersoorten</option><option>Kip</option><option>Varken</option><option>Rund</option><option>Gemengd</option><option>Kalkoen</option><option>Lam</option>
+        </select>
+      </div>
+      <p class="pm-note">Eerste meting van elke winkel = 100. Gemiddelde verandering van de gewone prijs (zonder actie) van dezelfde producten van meting tot meting. Dirk, Plus en DekaMarkt worden pas sinds week 51 gevolgd, Aldi sinds week 44.</p>
+      <div class="pm-chart" data-draw="indexchart" data-source="index"></div>
+    </div>
+  </section>
+
+  <section class="pm-sec" id="vergelijking" hidden>
+    <div class="pm-card" id="vergelijking-kaart">
+      <h3>Gekoppelde producten: laagste €/kg per winkel</h3>
+      <div class="pm-filters">
+        <select class="dash-select" id="f-soort" aria-label="Diersoort"><option value="">Alle diersoorten</option><option>Kip</option><option>Varken</option><option>Rund</option><option>Gemengd</option><option>Kalkoen</option><option>Lam</option><option>Eend</option></select>
+        <select class="dash-select" id="f-scope" aria-label="Assortiment"><option value="">Vers én bewerkt</option><option>Vers vlees &amp; kip</option><option>Gehakt, worst &amp; burgers</option></select>
+        <select class="dash-select" id="f-bio" aria-label="Biologisch"><option value="">Regulier en bio</option><option value="nee">Alleen regulier</option><option value="ja">Alleen biologisch</option></select>
+        <select class="dash-select" id="f-sort" aria-label="Sorteren"><option value="winkels">Meeste winkels eerst</option><option value="spreiding">Grootste prijsverschil eerst</option><option value="naam">Op naam</option></select>
+        <input class="pm-input" id="f-zoek" type="search" placeholder="Zoek, bijv. kipdij" aria-label="Zoek groep">
+      </div>
+      <p class="pm-note">Groep = zelfde diersoort, product, gekruid/naturel, bio en gewicht binnen ±15%. Biologisch wordt alleen met biologisch vergeleken. Klik een regel voor de producten en het verloop.</p>
+      <div class="pm-wrap">
+        <table class="pm-table" data-source="vergelijking" data-row-key="groep">
+          <thead><tr><th data-field="groep">Groep</th><th class="n" data-field="Jumbo">Jumbo</th><th class="n" data-field="Aldi">Aldi</th><th class="n" data-field="Lidl">Lidl</th><th class="n" data-field="Dirk">Dirk</th><th class="n" data-field="Plus">Plus</th><th class="n" data-field="DekaMarkt">DekaMarkt</th><th class="n" data-field="Spar">Spar</th><th class="n" data-field="Vomar">Vomar</th><th class="n" data-field="spreiding_pct">Verschil</th></tr></thead>
+          <tbody data-draw="vergtabel"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="pm-two">
+      <div class="pm-card" id="groep-producten">
+        <h3>Producten in <span data-draw="groepnaam">—</span></h3>
+        <div class="pm-wrap">
+          <table class="pm-table" data-source="products" data-row-key="pid">
+            <thead><tr><th data-field="winkel">Winkel</th><th data-field="naam">Product</th><th data-field="inhoud">Inhoud</th><th class="n" data-field="prijs">Prijs</th><th class="n" data-field="actieprijs">Actie</th><th class="n" data-field="kgprijs">€/kg</th><th data-field="welzijn">Keurmerk</th></tr></thead>
+            <tbody data-draw="groepdetail"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="pm-card" id="groep-verloop">
+        <h3>Verloop €/kg in deze groep</h3>
+        <p class="pm-note">Per winkel het goedkoopste product in de groep, gewone prijs.</p>
+        <div class="pm-chart" data-draw="groepchart" data-source="prices products"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pm-sec" id="acties" hidden>
+    <div class="pm-two">
+      <div class="pm-card" id="acties-kaart" data-embeddable>
+        <h3>Acties deze week</h3>
+        <p class="pm-note">Actieprijs per stuk; meerstuksacties ("2 voor €5", "1+1 gratis") omgerekend. Lidl, Spar en Vomar: geen actie-informatie in de bron.</p>
+        <div class="pm-wrap">
+          <table class="pm-table" data-source="acties" data-row-key="pid">
+            <thead><tr><th data-field="winkel">Winkel</th><th data-field="naam">Product</th><th class="n" data-field="prijs">Prijs</th><th class="n" data-field="actieprijs">Actie</th><th class="n" data-field="korting_pct">Korting</th></tr></thead>
+            <tbody data-draw="actietabel"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="pm-card" id="wijzigingen-kaart" data-embeddable>
+        <h3>Prijswijzigingen t.o.v. vorige meting</h3>
+        <p class="pm-note">Gewone prijs, zonder acties.</p>
+        <div class="pm-wrap">
+          <table class="pm-table" data-source="wijzigingen" data-row-key="pid">
+            <thead><tr><th data-field="winkel">Winkel</th><th data-field="naam">Product</th><th class="n" data-field="vorige_prijs">Was</th><th class="n" data-field="prijs">Nu</th><th class="n" data-field="verschil_pct">Verschil</th></tr></thead>
+            <tbody data-draw="wijztabel"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pm-sec" id="assortiment" hidden>
+    <div class="pm-card" id="assortiment-kaart" data-embeddable>
+      <h3>Assortiment per winkel</h3>
+      <p class="pm-note">Actieve producten binnen scope. Keurmerk: Beter Leven-sterren of scharrel/vrije uitloop volgens naam of logo; Lidl, Spar en Vomar geven geen logo's door, dus daar is het een ondergrens.</p>
+      <div class="pm-wrap">
+        <table class="pm-table" data-source="assortiment" data-row-key="winkel">
+          <thead><tr><th data-field="winkel">Winkel</th><th class="n" data-field="producten">Producten</th><th class="n" data-field="vers">Vers</th><th class="n" data-field="bewerkt">Bewerkt</th><th class="n" data-field="kip_pct">Kip</th><th class="n" data-field="varken_pct">Varken</th><th class="n" data-field="rund_pct">Rund</th><th class="n" data-field="huismerk_pct">Huismerk</th><th class="n" data-field="bio_pct">Bio</th><th class="n" data-field="keurmerk_pct">Keurmerk</th></tr></thead>
+          <tbody data-draw="assorttabel"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="pm-sec" id="bronnen" hidden>
+    <div class="pm-card" id="bronnen-kaart">
+      <h3>Laatste meting per winkel</h3>
+      <div class="pm-wrap">
+        <table class="pm-table" data-source="bronstatus" data-row-key="winkel">
+          <thead><tr><th data-field="winkel">Winkel</th><th class="n" data-field="producten_opgehaald">Opgehaald</th><th class="n" data-field="producten_in_scope">In scope</th><th data-field="bron">Bron</th></tr></thead>
+          <tbody data-draw="brontabel"></tbody>
+        </table>
+      </div>
+    </div>
+    <details class="pm-def" id="werkwijze">
+      <summary>Werkwijze en kanttekeningen</summary>
+      <ul>
+        <li>Elke maandag worden de vleesafdelingen van jumbo.com, aldi.nl, dirk.nl, dekamarkt.nl en plus.nl opgehaald; Lidl, Spar en Vomar komen uit de open Checkjebon-dataset.</li>
+        <li>Scope: vers vlees en kip, plus gehakt, worst, burgers, schnitzels en gourmet. Vleeswaren, vis, vega, maaltijden en kant-en-klaar vallen erbuiten.</li>
+        <li>Koppelen: zelfde diersoort en product (bijv. kipdijfilet), gekruid of naturel, bio of regulier, mager, en gewicht binnen ±15%. Vergelijking op prijs per kilo.</li>
+        <li>Historie: Jumbo, Lidl, Spar en Vomar vanaf week 1 (Checkjebon-historie), Aldi en Jumbo vanaf week 44 uit de eerdere weekruns, Dirk, Plus en DekaMarkt vanaf week 51.</li>
+        <li>Eerdere weekruns en Checkjebon geven soms alleen de actieprijs; een tijdelijke daling die daarna terugkeert naar het oude niveau wordt als actie behandeld.</li>
+        <li>Producten waarvan de kiloprijs ver buiten het gebruikelijke ligt (onbetrouwbaar gewicht) worden niet gekoppeld.</li>
+      </ul>
+    </details>
+  </section>
+</div>
+
+<script>
+window.PM = {
+  stores: ['Jumbo', 'Aldi', 'Lidl', 'Dirk', 'Plus', 'DekaMarkt', 'Spar', 'Vomar'],
+  state: {soort: '', scope: '', bio: '', sort: 'winkels', zoek: '', groep: null, idx: 'Alle'},
+  color(s) { const i = PM.stores.indexOf(s); return dash.colors[(i < 0 ? 0 : i) % dash.colors.length]; },
+  eur: d3.formatLocale({decimal: ',', thousands: '.', grouping: [3], currency: ['€ ', '']}).format('$,.2f'),
+  n2: d3.formatLocale({decimal: ',', thousands: '.', grouping: [3], currency: ['€ ', '']}).format(',.2f'),
+  n1: d3.formatLocale({decimal: ',', thousands: '.', grouping: [3], currency: ['€ ', '']}).format(',.1f'),
+  int: d3.formatLocale({decimal: ',', thousands: '.', grouping: [3], currency: ['€ ', '']}).format(',d'),
+  num(v) { return v === null || v === undefined || v === '' ? null : +v; },
+  safeUrl(u) { return typeof u === 'string' && /^https?:\/\//.test(u) ? u : null; },
+  dashRow(tbody, cols, text) {
+    const tr = document.createElement('tr'); const td = document.createElement('td');
+    td.colSpan = cols; td.className = 'pm-na'; td.textContent = text; tr.append(td); tbody.replaceChildren(tr);
+  },
+  statusText(st) { return st === 'error' ? 'Laden mislukt.' : st === 'loading' ? '' : '—'; },
+};
+
+// lijngrafiek met legenda en tooltip, getekend in el
+window.PM.line = function (el, series, o) {
+  el.replaceChildren();
+  const weeks = [...new Set(series.flatMap((s) => s.points.map((p) => p.x)))].sort();
+  if (!series.length || !weeks.length) { el.textContent = o.empty || 'Geen gegevens voor deze selectie.'; return; }
+  const leg = d3.select(el).append('div').attr('class', 'pm-legend');
+  for (const s of series) { const it = leg.append('span'); it.append('span').attr('class', 'pm-sw').style('background', s.color); it.append('span').text(s.name); }
+  const W = Math.max(280, el.clientWidth), H = 260, m = {t: 10, r: 14, b: 26, l: 52};
+  const x = d3.scalePoint().domain(weeks).range([m.l, W - m.r]).padding(0.3);
+  const ys = series.flatMap((s) => s.points.map((p) => p.y));
+  let [lo, hi] = d3.extent(ys); if (lo === hi) { lo -= 1; hi += 1; }
+  const pad = (hi - lo) * 0.1;
+  const y = d3.scaleLinear().domain([lo - pad, hi + pad]).nice().range([H - m.b, m.t]);
+  const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', o.label);
+  const yt = y.ticks(5);
+  svg.append('g').selectAll('line').data(yt).join('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', (d) => y(d)).attr('y2', (d) => y(d)).style('stroke', 'var(--cds-chart-grid)');
+  svg.append('g').attr('class', 'pm-axis').selectAll('text').data(yt).join('text').attr('x', m.l - 6).attr('y', (d) => y(d)).attr('dy', '0.32em').attr('text-anchor', 'end').text(o.yfmt);
+  const step = Math.max(1, Math.ceil(weeks.length * 46 / Math.max(1, W - m.l - m.r)));
+  svg.append('g').attr('class', 'pm-axis').selectAll('text').data(weeks.filter((d, i) => i % step === 0)).join('text')
+    .attr('x', (d) => x(d)).attr('y', H - 8).attr('text-anchor', 'middle').text((d) => d.replace(/^\d{4}-/, ''));
+  if (o.ref != null && o.ref >= y.domain()[0] && o.ref <= y.domain()[1]) {
+    svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(o.ref)).attr('y2', y(o.ref)).style('stroke', 'var(--cds-chart-reference)').style('stroke-dasharray', '4 3');
+  }
+  const line = d3.line().defined((p) => p.y != null).x((p) => x(p.x)).y((p) => y(p.y));
+  for (const s of series) {
+    svg.append('path').datum(s.points).attr('d', line).style('fill', 'none').style('stroke', s.color).style('stroke-width', 2);
+    if (s.points.length <= 3) svg.append('g').selectAll('circle').data(s.points).join('circle').attr('cx', (p) => x(p.x)).attr('cy', (p) => y(p.y)).attr('r', 3.5).style('fill', s.color);
+  }
+  const tip = d3.select(el).append('div').attr('class', 'pm-tip').style('display', 'none');
+  const vline = svg.append('line').attr('y1', m.t).attr('y2', H - m.b).style('stroke', 'var(--cds-chart-axis)').style('display', 'none');
+  const top = el.querySelector('svg').offsetTop;
+  svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', Math.max(0, W - m.l - m.r)).attr('height', H - m.t - m.b).style('fill', 'transparent')
+    .on('pointermove', (ev) => {
+      const [mx] = d3.pointer(ev);
+      let best = weeks[0], bd = Infinity;
+      for (const w of weeks) { const d = Math.abs(x(w) - mx); if (d < bd) { bd = d; best = w; } }
+      vline.attr('x1', x(best)).attr('x2', x(best)).style('display', null);
+      const rows = series.map((s) => ({s, p: s.points.find((p) => p.x === best)})).filter((r) => r.p).sort((a, b) => b.p.y - a.p.y);
+      tip.selectAll('*').remove();
+      tip.append('div').attr('class', 'pm-tip-h').text(best);
+      for (const r of rows) { const d = tip.append('div').attr('class', 'pm-tip-r'); d.append('span').attr('class', 'pm-sw').style('background', r.s.color); d.append('span').text(r.s.name); d.append('b').text(o.yfmt(r.p.y)); }
+      if (!rows.length) tip.append('div').text('geen meting');
+      tip.style('display', null);
+      const tw = tip.node().offsetWidth;
+      let left = x(best) + 12; if (left + tw > W) left = x(best) - tw - 12;
+      tip.style('left', Math.max(0, left) + 'px').style('top', (top + m.t) + 'px');
+    })
+    .on('pointerleave', () => { tip.style('display', 'none'); vline.style('display', 'none'); });
+};
+
+// ---------------------------------------------------------------- berekeningen
+dash.calc('kpi', {
+  inputs: ['products', 'runs'],
+  title: 'Kerncijfers laatste week',
+  description: 'Telt actieve producten, winkels, gekoppelde groepen (2+ winkels), acties en prijswijzigingen in de laatste week.',
+  fn: (products, runs) => {
+    const act = products.filter((p) => p.actief === 'ja');
+    const week = runs.reduce((m, r) => (r.week > m ? r.week : m), '');
+    const groups = new Map();
+    for (const p of act) {
+      if (!p.groep || !p.kgprijs) continue;
+      if (!groups.has(p.groep)) groups.set(p.groep, new Set());
+      groups.get(p.groep).add(p.winkel);
+    }
+    return [{
+      week: week.replace(/^(\d{4})-W(\d+)$/, '$2 ($1)'),
+      producten: act.length,
+      winkels: new Set(act.map((p) => p.winkel)).size,
+      groepen: [...groups.values()].filter((s) => s.size >= 2).length,
+      in_actie: act.filter((p) => p.actieprijs).length,
+      duurder: act.filter((p) => +p.verschil > 0).length,
+      goedkoper: act.filter((p) => +p.verschil < 0).length,
+    }];
+  },
+});
+
+dash.calc('kernproducten', {
+  inputs: ['products'],
+  title: 'Kernproducten: mediaan €/kg per winkel',
+  description: 'Mediaan kiloprijs per winkel van actieve, niet-biologische, ongekruide producten met bekend gewicht.',
+  fn: (products) => {
+    const kern = ['Kipfilet', 'Kipdijfilet', 'Drumsticks / kippenpoten', 'Kipschnitzel', 'Rundergehakt', 'Half-om-half gehakt',
+      'Biefstuk', 'Stoofvlees / runderlappen', 'Hamburgers (rund)', 'Speklappen', 'Hamlappen / filetlappen', 'Varkensschnitzel',
+      'Karbonade', 'Braadworst / saucijzen', 'Rookworst', 'Slavinken / blinde vinken'];
+    const stores = ['Jumbo', 'Aldi', 'Lidl', 'Dirk', 'Plus', 'DekaMarkt', 'Spar', 'Albert Heijn'];
+    return kern.map((product) => {
+      const row = {product};
+      for (const s of stores) {
+        const v = products.filter((p) => p.actief === 'ja' && p.product === product && p.winkel === s && p.bio === 'nee'
+          && p.gekruid === 'nee' && p.kgprijs).map((p) => +p.kgprijs);
+        row[s] = v.length ? Math.round(d3.median(v) * 100) / 100 : null;
+      }
+      return row;
+    });
+  },
+});
+
+dash.calc('vergelijking', {
+  inputs: ['products'],
+  title: 'Vergelijking per groep',
+  description: 'Per gekoppelde groep de laagste €/kg per winkel (actieve producten), alleen groepen die bij minstens twee winkels liggen.',
+  fn: (products) => {
+    const stores = ['Jumbo', 'Aldi', 'Lidl', 'Dirk', 'Plus', 'DekaMarkt', 'Spar', 'Vomar'];
+    const g = new Map();
+    for (const p of products) {
+      if (p.actief !== 'ja' || !p.groep || !p.kgprijs) continue;
+      if (!g.has(p.groep)) g.set(p.groep, {groep: p.groep, diersoort: p.diersoort, product: p.product, scope: p.scope, bio: p.bio});
+      const r = g.get(p.groep), kg = +p.kgprijs;
+      if (r[p.winkel] == null || kg < r[p.winkel]) r[p.winkel] = kg;
+    }
+    const out = [];
+    for (const r of g.values()) {
+      const vals = stores.filter((s) => r[s] != null).map((s) => [s, r[s]]).sort((a, b) => a[1] - b[1]);
+      if (vals.length < 2) continue;
+      for (const s of stores) if (r[s] == null) r[s] = null;
+      r.winkels = vals.length; r.goedkoopste = vals[0][0]; r.laagste = vals[0][1]; r.hoogste = vals[vals.length - 1][1];
+      r.spreiding_pct = Math.round((r.hoogste / r.laagste - 1) * 100);
+      out.push(r);
+    }
+    return out;
+  },
+});
+
+dash.calc('acties', {
+  inputs: ['products'],
+  title: 'Acties deze week',
+  description: 'Actieve producten met een actieprijs, met korting ten opzichte van de gewone prijs.',
+  fn: (products) => products.filter((p) => p.actief === 'ja' && p.actieprijs).map((p) => ({
+    pid: p.pid, winkel: p.winkel, naam: p.naam, url: p.url, prijs: +p.prijs, actieprijs: +p.actieprijs,
+    korting_pct: Math.round((1 - p.actieprijs / p.prijs) * 100),
+  })).sort((a, b) => b.korting_pct - a.korting_pct),
+});
+
+dash.calc('wijzigingen', {
+  inputs: ['products'],
+  title: 'Prijswijzigingen',
+  description: 'Actieve producten waarvan de gewone prijs anders is dan bij de vorige meting.',
+  fn: (products) => products.filter((p) => p.actief === 'ja' && p.verschil && +p.verschil !== 0).map((p) => ({
+    pid: p.pid, winkel: p.winkel, naam: p.naam, url: p.url, vorige_prijs: +p.vorige_prijs, prijs: +p.prijs, verschil_pct: +p.verschil_pct,
+  })).sort((a, b) => b.verschil_pct - a.verschil_pct),
+});
+
+dash.calc('assortiment', {
+  inputs: ['products'],
+  title: 'Assortiment per winkel',
+  description: 'Aantal actieve producten en aandelen (%) per diersoort, huismerk, biologisch en keurmerk.',
+  fn: (products) => {
+    const stores = ['Jumbo', 'Aldi', 'Lidl', 'Dirk', 'Plus', 'DekaMarkt', 'Spar', 'Vomar'];
+    return stores.map((winkel) => {
+      const a = products.filter((p) => p.actief === 'ja' && p.winkel === winkel);
+      const pct = (f) => (a.length ? Math.round(a.filter(f).length / a.length * 100) : null);
+      return {
+        winkel, producten: a.length,
+        vers: a.filter((p) => p.scope === 'Vers vlees & kip').length,
+        bewerkt: a.filter((p) => p.scope !== 'Vers vlees & kip').length,
+        kip_pct: pct((p) => p.diersoort === 'Kip'), varken_pct: pct((p) => p.diersoort === 'Varken'), rund_pct: pct((p) => p.diersoort === 'Rund'),
+        huismerk_pct: pct((p) => p.huismerk === 'ja'), bio_pct: pct((p) => p.bio === 'ja'),
+        keurmerk_pct: pct((p) => /Beter Leven|Scharrel/.test(p.welzijn || '')),
+      };
+    });
+  },
+});
+
+dash.calc('bronstatus', {
+  inputs: ['runs'],
+  title: 'Laatste meting per winkel',
+  description: 'De regels van de meest recente week uit het run-overzicht.',
+  fn: (runs) => {
+    const week = runs.reduce((m, r) => (r.week > m ? r.week : m), '');
+    return runs.filter((r) => r.week === week).map((r) => ({winkel: r.winkel, producten_opgehaald: +r.producten_opgehaald,
+      producten_in_scope: +r.producten_in_scope, bron: r.bron}));
+  },
+});
+</script>
+
+<script>
+// ---------------------------------------------------------------- tabs en filters (alleen luisteren / attributen)
+(function () {
+  const tabs = document.querySelectorAll('.pm-tab');
+  const open = (id) => {
+    const secs = document.querySelectorAll('.pm-sec');
+    if (![...secs].some((s) => s.id === id)) return;
+    for (const s of secs) s.hidden = s.id !== id;
+    for (const t of tabs) t.setAttribute('aria-selected', String(t.dataset.tab === id));
+    dash.setLink(id);
+  };
+  for (const t of tabs) t.addEventListener('click', () => open(t.dataset.tab));
+  const h = (location.hash || '').slice(1);
+  if (h) open(h);
+  const bind = (id, key, draw) => {
+    for (const el of document.querySelectorAll('#' + id)) {
+      el.addEventListener(el.tagName === 'INPUT' ? 'input' : 'change', () => {
+        PM.state[key] = el.value;
+        for (const d of draw) dash.draw(d);
+      });
+    }
+  };
+  bind('index-soort', 'idx', ['indexchart']);
+  bind('f-soort', 'soort', ['vergtabel', 'groepnaam', 'groepdetail', 'groepchart']);
+  bind('f-scope', 'scope', ['vergtabel', 'groepnaam', 'groepdetail', 'groepchart']);
+  bind('f-bio', 'bio', ['vergtabel', 'groepnaam', 'groepdetail', 'groepchart']);
+  bind('f-sort', 'sort', ['vergtabel']);
+  bind('f-zoek', 'zoek', ['vergtabel', 'groepnaam', 'groepdetail', 'groepchart']);
+})();
+</script>
+
+<script>
+// ---------------------------------------------------------------- tekeningen
+dash.draw('kpi', (el) => {
+  const k = dash.data('kpi');
+  if (k.status !== 'ok' || !k.data || !k.data[0]) { el.textContent = '—'; el.classList.toggle('dash-skeleton', k.status === 'loading'); return; }
+  el.classList.remove('dash-skeleton');
+  const v = k.data[0][el.dataset.field];
+  el.textContent = typeof v === 'number' ? PM.int(v) : v;
+});
+
+dash.draw('kerntabel', (tb) => {
+  const k = dash.data('kernproducten');
+  if (k.status !== 'ok') { PM.dashRow(tb, 9, PM.statusText(k.status)); return; }
+  const stores = ['Jumbo', 'Aldi', 'Lidl', 'Dirk', 'Plus', 'DekaMarkt', 'Spar', 'Albert Heijn'];
+  tb.replaceChildren();
+  for (const r of k.data) {
+    const vals = stores.map((s) => r[s]).filter((v) => v != null);
+    const min = vals.length > 1 ? Math.min(...vals) : null;
+    const tr = document.createElement('tr'); tr.dataset.key = r.product;
+    const td0 = document.createElement('td'); td0.textContent = r.product; tr.append(td0);
+    for (const s of stores) {
+      const td = document.createElement('td'); td.className = 'n';
+      if (s === 'Albert Heijn') { td.textContent = 'geen bron'; td.classList.add('pm-na'); }
+      else if (r[s] == null) { td.textContent = '–'; td.classList.add('pm-na'); }
+      else { td.textContent = PM.n2(r[s]); if (r[s] === min) td.classList.add('pm-best'); }
+      tr.append(td);
+    }
+    tb.append(tr);
+  }
+});
+
+dash.draw('indexchart', (el) => {
+  const d = dash.data('index');
+  if (d.status !== 'ok') { el.replaceChildren(); el.textContent = d.status === 'error' ? 'De prijsindex kon niet worden geladen.' : ''; el.classList.toggle('dash-skeleton', d.status === 'loading'); return; }
+  el.classList.remove('dash-skeleton');
+  const soort = PM.state.idx || 'Alle';
+  const series = PM.stores.map((s) => ({
+    name: s, color: PM.color(s),
+    points: d.data.filter((r) => r.winkel === s && r.diersoort === soort).map((r) => ({x: r.week, y: +r.index})).sort((a, b) => (a.x < b.x ? -1 : 1)),
+  })).filter((s) => s.points.length);
+  PM.line(el, series, {label: 'Prijsindex per winkel, ' + soort + ', per week', yfmt: PM.n1, ref: 100, empty: 'Geen index voor deze diersoort.'});
+});
+
+window.PM.filteredGroups = function () {
+  const v = dash.data('vergelijking');
+  if (v.status !== 'ok' || !v.data) return null;
+  const st = PM.state, q = (st.zoek || '').trim().toLowerCase();
+  let rows = v.data.filter((r) => (!st.soort || r.diersoort === st.soort) && (!st.scope || r.scope === st.scope)
+    && (!st.bio || r.bio === st.bio) && (!q || r.groep.toLowerCase().includes(q)));
+  if (st.sort === 'spreiding') rows = rows.slice().sort((a, b) => b.spreiding_pct - a.spreiding_pct);
+  else if (st.sort === 'naam') rows = rows.slice().sort((a, b) => a.groep.localeCompare(b.groep, 'nl'));
+  else rows = rows.slice().sort((a, b) => b.winkels - a.winkels || a.groep.localeCompare(b.groep, 'nl'));
+  return rows;
+};
+window.PM.currentGroup = function () {
+  const rows = PM.filteredGroups();
+  if (!rows || !rows.length) return null;
+  return rows.find((r) => r.groep === PM.state.groep) || rows[0];
+};
+
+dash.draw('vergtabel', (tb) => {
+  const v = dash.data('vergelijking');
+  if (v.status !== 'ok') { PM.dashRow(tb, 10, PM.statusText(v.status)); return; }
+  const rows = PM.filteredGroups();
+  if (!rows.length) { PM.dashRow(tb, 10, 'Geen groepen voor deze selectie.'); return; }
+  const cur = PM.currentGroup();
+  tb.replaceChildren();
+  for (const r of rows) {
+    const tr = document.createElement('tr'); tr.dataset.key = r.groep; tr.className = 'pm-click' + (cur && cur.groep === r.groep ? ' pm-sel' : '');
+    const td0 = document.createElement('td'); td0.textContent = r.groep; tr.append(td0);
+    for (const s of PM.stores) {
+      const td = document.createElement('td'); td.className = 'n';
+      if (r[s] == null) { td.textContent = '–'; td.classList.add('pm-na'); } else { td.textContent = PM.n2(r[s]); if (r[s] === r.laagste) td.classList.add('pm-best'); }
+      tr.append(td);
+    }
+    const tdS = document.createElement('td'); tdS.className = 'n'; tdS.textContent = r.spreiding_pct + '%'; tr.append(tdS);
+    tr.addEventListener('click', () => { PM.state.groep = r.groep; for (const d of ['vergtabel', 'groepnaam', 'groepdetail', 'groepchart']) dash.draw(d); });
+    tb.append(tr);
+  }
+});
+
+dash.draw('groepnaam', (el) => {
+  const g = PM.currentGroup();
+  el.textContent = g ? g.groep : '—';
+});
+
+dash.draw('groepdetail', (tb) => {
+  const p = dash.data('products');
+  if (p.status !== 'ok') { PM.dashRow(tb, 7, PM.statusText(p.status)); return; }
+  const g = PM.currentGroup();
+  if (!g) { PM.dashRow(tb, 7, 'Kies een groep in de tabel hierboven.'); return; }
+  const rows = p.data.filter((r) => r.actief === 'ja' && r.groep === g.groep).sort((a, b) => (+a.kgprijs || 1e9) - (+b.kgprijs || 1e9));
+  tb.replaceChildren();
+  for (const r of rows) {
+    const tr = document.createElement('tr'); tr.dataset.key = r.pid;
+    const cells = [r.winkel, null, r.inhoud || (r.gewicht_g ? r.gewicht_g + ' g' : ''), PM.num(r.prijs) != null ? PM.eur(+r.prijs) : '–',
+      r.actieprijs ? PM.eur(+r.actieprijs) : '', r.kgprijs ? PM.n2(+r.kgprijs) : '–', r.welzijn === 'Onbekend' ? '' : r.welzijn];
+    cells.forEach((c, i) => {
+      const td = document.createElement('td'); if (i >= 3 && i <= 5) td.className = 'n';
+      if (i === 1) {
+        const u = PM.safeUrl(r.url);
+        if (u) { const a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; a.textContent = r.naam; td.append(a); } else td.textContent = r.naam;
+      } else td.textContent = c;
+      tr.append(td);
+    });
+    tb.append(tr);
+  }
+});
+
+window.PM.priceIndex = function (rows) {
+  if (PM._pi && PM._pi.src === rows) return PM._pi.map;
+  const map = new Map();
+  for (const r of rows) { if (!map.has(r.pid)) map.set(r.pid, []); map.get(r.pid).push(r); }
+  PM._pi = {src: rows, map};
+  return map;
+};
+
+dash.draw('groepchart', (el) => {
+  const pr = dash.data('prices'), p = dash.data('products');
+  if (pr.status !== 'ok' || p.status !== 'ok') { el.replaceChildren(); el.textContent = (pr.status === 'error' || p.status === 'error') ? 'Het prijsverloop kon niet worden geladen.' : ''; el.classList.toggle('dash-skeleton', pr.status === 'loading' || p.status === 'loading'); return; }
+  el.classList.remove('dash-skeleton');
+  const g = PM.currentGroup();
+  if (!g) { el.replaceChildren(); el.textContent = 'Kies een groep.'; return; }
+  const idx = PM.priceIndex(pr.data);
+  const members = p.data.filter((r) => r.groep === g.groep);
+  const series = [];
+  for (const s of PM.stores) {
+    const byWeek = new Map();
+    for (const m of members.filter((r) => r.winkel === s)) {
+      for (const r of idx.get(m.pid) || []) {
+        if (!r.kgprijs) continue;
+        const v = +r.kgprijs;
+        if (!byWeek.has(r.week) || v < byWeek.get(r.week)) byWeek.set(r.week, v);
+      }
+    }
+    const pts = [...byWeek].map(([x, y]) => ({x, y})).sort((a, b) => (a.x < b.x ? -1 : 1));
+    if (pts.length) series.push({name: s, color: PM.color(s), points: pts});
+  }
+  PM.line(el, series, {label: 'Kiloprijs per winkel per week voor ' + g.groep, yfmt: (v) => '€ ' + PM.n2(v)});
+});
+
+dash.draw('actietabel', (tb) => {
+  const a = dash.data('acties');
+  if (a.status !== 'ok') { PM.dashRow(tb, 5, PM.statusText(a.status)); return; }
+  if (!a.data.length) { PM.dashRow(tb, 5, 'Geen acties gevonden deze week.'); return; }
+  tb.replaceChildren();
+  for (const r of a.data) {
+    const tr = document.createElement('tr'); tr.dataset.key = r.pid;
+    const vals = [r.winkel, null, PM.eur(r.prijs), PM.eur(r.actieprijs), '−' + r.korting_pct + '%'];
+    vals.forEach((c, i) => {
+      const td = document.createElement('td'); if (i >= 2) td.className = 'n';
+      if (i === 1) { const u = PM.safeUrl(r.url); if (u) { const l = document.createElement('a'); l.href = u; l.target = '_blank'; l.rel = 'noopener'; l.textContent = r.naam; td.append(l); } else td.textContent = r.naam; }
+      else td.textContent = c;
+      tr.append(td);
+    });
+    tb.append(tr);
+  }
+});
+
+dash.draw('wijztabel', (tb) => {
+  const w = dash.data('wijzigingen');
+  if (w.status !== 'ok') { PM.dashRow(tb, 5, PM.statusText(w.status)); return; }
+  if (!w.data.length) { PM.dashRow(tb, 5, 'Geen prijswijzigingen sinds de vorige meting.'); return; }
+  tb.replaceChildren();
+  for (const r of w.data) {
+    const tr = document.createElement('tr'); tr.dataset.key = r.pid;
+    const vals = [r.winkel, null, PM.eur(r.vorige_prijs), PM.eur(r.prijs), (r.verschil_pct > 0 ? '+' : '') + PM.n1(r.verschil_pct) + '%'];
+    vals.forEach((c, i) => {
+      const td = document.createElement('td'); if (i >= 2) td.className = 'n';
+      if (i === 4) td.classList.add(r.verschil_pct > 0 ? 'pm-up' : 'pm-down');
+      if (i === 1) { const u = PM.safeUrl(r.url); if (u) { const l = document.createElement('a'); l.href = u; l.target = '_blank'; l.rel = 'noopener'; l.textContent = r.naam; td.append(l); } else td.textContent = r.naam; }
+      else td.textContent = c;
+      tr.append(td);
+    });
+    tb.append(tr);
+  }
+});
+
+dash.draw('assorttabel', (tb) => {
+  const a = dash.data('assortiment');
+  if (a.status !== 'ok') { PM.dashRow(tb, 10, PM.statusText(a.status)); return; }
+  tb.replaceChildren();
+  const pc = (v) => (v == null ? '–' : v + '%');
+  for (const r of a.data) {
+    const tr = document.createElement('tr'); tr.dataset.key = r.winkel;
+    for (const [i, c] of [r.winkel, PM.int(r.producten), PM.int(r.vers), PM.int(r.bewerkt), pc(r.kip_pct), pc(r.varken_pct), pc(r.rund_pct), pc(r.huismerk_pct), pc(r.bio_pct), pc(r.keurmerk_pct)].entries()) {
+      const td = document.createElement('td'); if (i) td.className = 'n'; td.textContent = c; tr.append(td);
+    }
+    tb.append(tr);
+  }
+});
+
+dash.draw('brontabel', (tb) => {
+  const b = dash.data('bronstatus');
+  if (b.status !== 'ok') { PM.dashRow(tb, 4, PM.statusText(b.status)); return; }
+  tb.replaceChildren();
+  for (const r of b.data) {
+    const tr = document.createElement('tr'); tr.dataset.key = r.winkel;
+    for (const [i, c] of [r.winkel, PM.int(r.producten_opgehaald), PM.int(r.producten_in_scope), r.bron].entries()) {
+      const td = document.createElement('td'); if (i === 1 || i === 2) td.className = 'n'; td.textContent = c; tr.append(td);
+    }
+    tb.append(tr);
+  }
+});
+</script>

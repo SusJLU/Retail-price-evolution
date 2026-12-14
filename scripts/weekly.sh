@@ -9,3 +9,5 @@ python3 -m prijsmonitor.scrape "$@"
 python3 -m prijsmonitor.ingest
 python3 -m prijsmonitor.build
 python3 -m prijsmonitor.excel
+mkdir -p rapporten
+cp "$(ls -t out/Prijsmonitor-vlees-*.xlsx | head -1)" rapporten/Prijsmonitor-vlees.xlsx

@@ -245,9 +245,54 @@ def build():
     prod.to_csv(OUT / "dashboard" / "products.csv", index=False)
     prices.to_csv(OUT / "dashboard" / "prices.csv", index=False)
     runs.to_csv(OUT / "dashboard" / "runs.csv", index=False)
+    write_index(prod, prices)
     print(f"producten in scope: {len(prod)} (actief {int((prod['actief'] == 'ja').sum())}), "
           f"groepen met ≥2 winkels: {multi_store_groups(prod)}, prijsregels: {len(prices)}, weken: {len(all_weeks)}")
     return prod, prices, runs
+
+
+def price_index(prod, prices):
+    """Kettingindex per winkel en diersoort (eerste week van de winkel = 100).
+
+    Per opeenvolgende waarneming van een winkel: meetkundig gemiddelde van de prijsverandering (gewone prijs, zonder
+    actie) van producten die in beide weken voorkomen; veranderingen groter dan ±50% tellen niet mee (verpakking of
+    eenheid gewijzigd). Zo verschuift de index niet doordat het assortiment wisselt."""
+    p = prices.merge(prod[["pid", "winkel", "diersoort"]], on="pid")
+    rows = []
+    for (store, species), g in p.groupby(["winkel", "diersoort"]):
+        wide = g.pivot_table(index="pid", columns="week", values="prijs", aggfunc="last")
+        weeks = sorted(wide.columns)
+        idx, prev = 100.0, None
+        for w in weeks:
+            if prev is not None:
+                both = wide[[prev, w]].dropna()
+                r = (both[w] / both[prev])
+                r = r[(r > 0.5) & (r < 1.5)]
+                if len(r) >= 3:
+                    idx *= math.exp(float(pd.Series(r).map(math.log).mean()))
+                n = int(len(r))
+            else:
+                n = int(wide[w].notna().sum())
+            rows.append({"week": w, "winkel": store, "diersoort": species, "index": round(idx, 2), "producten": n})
+            prev = w
+    out = pd.DataFrame(rows)
+    alls = []
+    for store, g in out.groupby("winkel"):  # alle diersoorten samen, gewogen naar aantal producten
+        for w, gw in g.groupby("week"):
+            alls.append({"week": w, "winkel": store, "diersoort": "Alle", "producten": int(gw["producten"].sum()),
+                         "index": round(float((gw["index"] * gw["producten"]).sum() / max(gw["producten"].sum(), 1)), 2)})
+    return pd.concat([out, pd.DataFrame(alls)]).sort_values(["diersoort", "winkel", "week"])
+
+
+def write_index(prod, prices):
+    import inspect
+    rows = price_index(prod, prices)
+    doc = {"rows": rows.to_dict("records"),
+           "meta": [{"label": "price_index (build.py)", "value": inspect.getsource(price_index), "type": "code",
+                     "lang": "python"},
+                    {"label": "Input", "value": "prices.csv (gewone prijs per product per week) + products.csv"}]}
+    (OUT / "dashboard" / "index.json").write_text(json.dumps(doc, ensure_ascii=False))
+    return rows
 
 
 def multi_store_groups(prod):
